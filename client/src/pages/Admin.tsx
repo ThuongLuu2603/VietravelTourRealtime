@@ -119,6 +119,61 @@ export default function Admin() {
     responsibleRole: currentRole,
   });
 
+  // Actual Revenue Form (NEW)
+  const [actualRevenueForm, setActualRevenueForm] = useState({
+    date: "",
+    customerType: "FIT",
+    customerCount: 0,
+    revenue: "",
+    cost: "",
+    responsibleRole: currentRole,
+  });
+
+  // NPS Response Form (NEW)
+  const [npsResponseForm, setNpsResponseForm] = useState({
+    customerId: "",
+    npsScore: 5,
+    tourType: "FIT",
+    isReturningCustomer: false,
+    responsibleRole: currentRole,
+  });
+
+  // Complaint Form (NEW)
+  const [complaintForm, setComplaintForm] = useState({
+    customerId: "",
+    complaintType: "Dịch vụ",
+    severity: "Trung bình",
+    resolvedDate: "",
+    status: "Đang xử lý",
+    responsibleRole: currentRole,
+  });
+
+  // Financial Input Form (NEW)
+  const [financialInputForm, setFinancialInputForm] = useState({
+    year: new Date().getFullYear(),
+    month: new Date().getMonth() + 1,
+    operatingCost: "",
+    marketingCost: "",
+    personnelCost: "",
+    otherCost: "",
+    otaInvestment: "",
+    crmInvestment: "",
+    apiHubInvestment: "",
+    responsibleRole: currentRole,
+  });
+
+  // Risk Input Form (NEW)
+  const [riskInputForm, setRiskInputForm] = useState({
+    year: new Date().getFullYear(),
+    month: new Date().getMonth() + 1,
+    cancelledTours: 0,
+    totalTours: 0,
+    cancellationCost: "",
+    avgFlightPrice: "",
+    marketRiskIndex: 5.0,
+    responsibleRole: currentRole,
+  });
+
   const serviceMutation = useMutation({
     mutationFn: async (data: typeof serviceForm) => {
       return await apiRequest("POST", "/api/services", data);
@@ -271,6 +326,107 @@ export default function Admin() {
     },
   });
 
+  // NEW MUTATIONS
+  const actualRevenueMutation = useMutation({
+    mutationFn: async (data: typeof actualRevenueForm) => {
+      const payload = { ...data, date: new Date(data.date) };
+      return await apiRequest("POST", "/api/actual-revenue", payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/actual-revenue"] });
+      toast({ title: "Thêm doanh thu thực tế thành công!" });
+      setActualRevenueForm({
+        date: "",
+        customerType: "FIT",
+        customerCount: 0,
+        revenue: "",
+        cost: "",
+        responsibleRole: currentRole,
+      });
+    },
+  });
+
+  const npsResponseMutation = useMutation({
+    mutationFn: async (data: typeof npsResponseForm) => {
+      return await apiRequest("POST", "/api/nps-responses", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/nps-responses"] });
+      toast({ title: "Thêm phản hồi NPS thành công!" });
+      setNpsResponseForm({
+        customerId: "",
+        npsScore: 5,
+        tourType: "FIT",
+        isReturningCustomer: false,
+        responsibleRole: currentRole,
+      });
+    },
+  });
+
+  const complaintMutation = useMutation({
+    mutationFn: async (data: typeof complaintForm) => {
+      const payload = {
+        ...data,
+        resolvedDate: data.resolvedDate ? new Date(data.resolvedDate) : null,
+      };
+      return await apiRequest("POST", "/api/complaints", payload);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/complaints"] });
+      toast({ title: "Thêm khiếu nại thành công!" });
+      setComplaintForm({
+        customerId: "",
+        complaintType: "Dịch vụ",
+        severity: "Trung bình",
+        resolvedDate: "",
+        status: "Đang xử lý",
+        responsibleRole: currentRole,
+      });
+    },
+  });
+
+  const financialInputMutation = useMutation({
+    mutationFn: async (data: typeof financialInputForm) => {
+      return await apiRequest("POST", "/api/financial-inputs", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/financial-inputs"] });
+      toast({ title: "Thêm dữ liệu tài chính thành công!" });
+      setFinancialInputForm({
+        year: new Date().getFullYear(),
+        month: new Date().getMonth() + 1,
+        operatingCost: "",
+        marketingCost: "",
+        personnelCost: "",
+        otherCost: "",
+        otaInvestment: "",
+        crmInvestment: "",
+        apiHubInvestment: "",
+        responsibleRole: currentRole,
+      });
+    },
+  });
+
+  const riskInputMutation = useMutation({
+    mutationFn: async (data: typeof riskInputForm) => {
+      return await apiRequest("POST", "/api/risk-inputs", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/risk-inputs"] });
+      toast({ title: "Thêm dữ liệu rủi ro thành công!" });
+      setRiskInputForm({
+        year: new Date().getFullYear(),
+        month: new Date().getMonth() + 1,
+        cancelledTours: 0,
+        totalTours: 0,
+        cancellationCost: "",
+        avgFlightPrice: "",
+        marketRiskIndex: 5.0,
+        responsibleRole: currentRole,
+      });
+    },
+  });
+
   return (
     <div className="space-y-6">
       <div>
@@ -283,32 +439,40 @@ export default function Admin() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4 lg:grid-cols-7">
-          <TabsTrigger value="services" className="gap-2">
+        <TabsList className="grid w-full grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 h-auto">
+          <TabsTrigger value="services" className="gap-1">
             <Package className="h-4 w-4" />
             <span className="hidden sm:inline">Dịch vụ</span>
           </TabsTrigger>
-          <TabsTrigger value="contracts" className="gap-2">
+          <TabsTrigger value="contracts" className="gap-1">
             <FileText className="h-4 w-4" />
             <span className="hidden sm:inline">Hợp đồng</span>
           </TabsTrigger>
-          <TabsTrigger value="plans" className="gap-2">
+          <TabsTrigger value="plans" className="gap-1">
             <Target className="h-4 w-4" />
             <span className="hidden sm:inline">Kế hoạch</span>
           </TabsTrigger>
-          <TabsTrigger value="nps" className="gap-2">
-            <BarChart3 className="h-4 w-4" />
-            <span className="hidden sm:inline">NPS</span>
-          </TabsTrigger>
-          <TabsTrigger value="risk" className="gap-2">
-            <AlertTriangle className="h-4 w-4" />
-            <span className="hidden sm:inline">Rủi ro</span>
-          </TabsTrigger>
-          <TabsTrigger value="financial" className="gap-2">
+          <TabsTrigger value="actualRevenue" className="gap-1">
             <DollarSign className="h-4 w-4" />
-            <span className="hidden sm:inline">Tài chính</span>
+            <span className="hidden sm:inline">Doanh thu</span>
           </TabsTrigger>
-          <TabsTrigger value="campaigns" className="gap-2">
+          <TabsTrigger value="npsResponse" className="gap-1">
+            <BarChart3 className="h-4 w-4" />
+            <span className="hidden sm:inline">NPS KH</span>
+          </TabsTrigger>
+          <TabsTrigger value="complaint" className="gap-1">
+            <AlertTriangle className="h-4 w-4" />
+            <span className="hidden sm:inline">Khiếu nại</span>
+          </TabsTrigger>
+          <TabsTrigger value="financialInput" className="gap-1">
+            <DollarSign className="h-4 w-4" />
+            <span className="hidden sm:inline">TC Input</span>
+          </TabsTrigger>
+          <TabsTrigger value="riskInput" className="gap-1">
+            <AlertTriangle className="h-4 w-4" />
+            <span className="hidden sm:inline">RR Input</span>
+          </TabsTrigger>
+          <TabsTrigger value="campaigns" className="gap-1">
             <TrendingUp className="h-4 w-4" />
             <span className="hidden sm:inline">Chiến dịch</span>
           </TabsTrigger>
@@ -592,36 +756,218 @@ export default function Admin() {
           </Card>
         </TabsContent>
 
-        {/* Similar forms for other tabs... */}
-        {/* For brevity, I'll create placeholder content for remaining tabs */}
-        
+        {/* Plans Tab */}
         <TabsContent value="plans">
           <Card className="p-6">
-            <p className="text-muted-foreground">Form thêm Kế hoạch sẽ được hiển thị ở đây...</p>
+            <h3 className="text-lg font-semibold mb-4">Thêm Kế hoạch mới (ĐVKD)</h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                planMutation.mutate(planForm);
+              }}
+              className="space-y-4"
+            >
+              <div className="grid gap-4 md:grid-cols-3">
+                <Input type="number" placeholder="Năm" value={planForm.year} onChange={(e) => setPlanForm({ ...planForm, year: parseInt(e.target.value) })} />
+                <Input type="number" placeholder="Quý (1-4, 0=cả năm)" value={planForm.quarter} onChange={(e) => setPlanForm({ ...planForm, quarter: parseInt(e.target.value) })} />
+                <Input type="number" placeholder="Tháng (1-12, 0=cả quý)" value={planForm.month} onChange={(e) => setPlanForm({ ...planForm, month: parseInt(e.target.value) })} />
+                <Input placeholder="Chỉ tiêu DT (VNĐ)" value={planForm.targetRevenue} onChange={(e) => setPlanForm({ ...planForm, targetRevenue: e.target.value })} required />
+                <Input placeholder="Chỉ tiêu LN (VNĐ)" value={planForm.targetProfit} onChange={(e) => setPlanForm({ ...planForm, targetProfit: e.target.value })} required />
+                <Input type="number" placeholder="Chỉ tiêu Khách" value={planForm.targetCustomers} onChange={(e) => setPlanForm({ ...planForm, targetCustomers: parseInt(e.target.value) })} required />
+              </div>
+              <Button type="submit" disabled={planMutation.isPending}>{planMutation.isPending ? "Đang xử lý..." : "Thêm Kế hoạch"}</Button>
+            </form>
           </Card>
         </TabsContent>
 
-        <TabsContent value="nps">
+        {/* Actual Revenue Tab (NEW) */}
+        <TabsContent value="actualRevenue">
           <Card className="p-6">
-            <p className="text-muted-foreground">Form thêm NPS Data sẽ được hiển thị ở đây...</p>
+            <h3 className="text-lg font-semibold mb-4">Thêm Doanh thu Thực tế (ĐVKD)</h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                actualRevenueMutation.mutate(actualRevenueForm);
+              }}
+              className="space-y-4"
+            >
+              <div className="grid gap-4 md:grid-cols-3">
+                <Input type="date" value={actualRevenueForm.date} onChange={(e) => setActualRevenueForm({ ...actualRevenueForm, date: e.target.value })} required />
+                <Select value={actualRevenueForm.customerType} onValueChange={(v) => setActualRevenueForm({ ...actualRevenueForm, customerType: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="FIT">FIT</SelectItem>
+                    <SelectItem value="GIT">GIT</SelectItem>
+                    <SelectItem value="Inbound">Inbound</SelectItem>
+                    <SelectItem value="Outbound">Outbound</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Input type="number" placeholder="Số khách" value={actualRevenueForm.customerCount} onChange={(e) => setActualRevenueForm({ ...actualRevenueForm, customerCount: parseInt(e.target.value) || 0 })} required />
+                <Input placeholder="Doanh thu (VNĐ)" value={actualRevenueForm.revenue} onChange={(e) => setActualRevenueForm({ ...actualRevenueForm, revenue: e.target.value })} required />
+                <Input placeholder="Chi phí (VNĐ)" value={actualRevenueForm.cost} onChange={(e) => setActualRevenueForm({ ...actualRevenueForm, cost: e.target.value })} required />
+              </div>
+              <Button type="submit" disabled={actualRevenueMutation.isPending}>{actualRevenueMutation.isPending ? "Đang xử lý..." : "Thêm Doanh thu"}</Button>
+            </form>
           </Card>
         </TabsContent>
 
-        <TabsContent value="risk">
+        {/* NPS Response Tab (NEW) */}
+        <TabsContent value="npsResponse">
           <Card className="p-6">
-            <p className="text-muted-foreground">Form thêm Chỉ số Rủi ro sẽ được hiển thị ở đây...</p>
+            <h3 className="text-lg font-semibold mb-4">Thêm Phản hồi NPS (CSKH)</h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                npsResponseMutation.mutate(npsResponseForm);
+              }}
+              className="space-y-4"
+            >
+              <div className="grid gap-4 md:grid-cols-3">
+                <Input placeholder="Mã KH" value={npsResponseForm.customerId} onChange={(e) => setNpsResponseForm({ ...npsResponseForm, customerId: e.target.value })} required />
+                <Input type="number" min="0" max="10" placeholder="Điểm NPS (0-10)" value={npsResponseForm.npsScore} onChange={(e) => setNpsResponseForm({ ...npsResponseForm, npsScore: parseInt(e.target.value) })} required />
+                <Select value={npsResponseForm.tourType} onValueChange={(v) => setNpsResponseForm({ ...npsResponseForm, tourType: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="FIT">FIT</SelectItem>
+                    <SelectItem value="GIT">GIT</SelectItem>
+                    <SelectItem value="Inbound">Inbound</SelectItem>
+                    <SelectItem value="Outbound">Outbound</SelectItem>
+                  </SelectContent>
+                </Select>
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="isReturning"
+                    checked={npsResponseForm.isReturningCustomer}
+                    onChange={(e) => setNpsResponseForm({ ...npsResponseForm, isReturningCustomer: e.target.checked })}
+                  />
+                  <Label htmlFor="isReturning">Khách quay lại</Label>
+                </div>
+              </div>
+              <Button type="submit" disabled={npsResponseMutation.isPending}>{npsResponseMutation.isPending ? "Đang xử lý..." : "Thêm NPS"}</Button>
+            </form>
           </Card>
         </TabsContent>
 
-        <TabsContent value="financial">
+        {/* Complaint Tab (NEW) */}
+        <TabsContent value="complaint">
           <Card className="p-6">
-            <p className="text-muted-foreground">Form thêm Dữ liệu Tài chính sẽ được hiển thị ở đây...</p>
+            <h3 className="text-lg font-semibold mb-4">Thêm Khiếu nại (CSKH)</h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                complaintMutation.mutate(complaintForm);
+              }}
+              className="space-y-4"
+            >
+              <div className="grid gap-4 md:grid-cols-3">
+                <Input placeholder="Mã KH" value={complaintForm.customerId} onChange={(e) => setComplaintForm({ ...complaintForm, customerId: e.target.value })} required />
+                <Select value={complaintForm.complaintType} onValueChange={(v) => setComplaintForm({ ...complaintForm, complaintType: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Dịch vụ">Dịch vụ</SelectItem>
+                    <SelectItem value="Lịch trình">Lịch trình</SelectItem>
+                    <SelectItem value="Giá cả">Giá cả</SelectItem>
+                    <SelectItem value="Khác">Khác</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={complaintForm.severity} onValueChange={(v) => setComplaintForm({ ...complaintForm, severity: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Thấp">Thấp</SelectItem>
+                    <SelectItem value="Trung bình">Trung bình</SelectItem>
+                    <SelectItem value="Cao">Cao</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={complaintForm.status} onValueChange={(v) => setComplaintForm({ ...complaintForm, status: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Đang xử lý">Đang xử lý</SelectItem>
+                    <SelectItem value="Đã giải quyết">Đã giải quyết</SelectItem>
+                    <SelectItem value="Đóng">Đóng</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Input type="datetime-local" placeholder="Ngày giải quyết" value={complaintForm.resolvedDate} onChange={(e) => setComplaintForm({ ...complaintForm, resolvedDate: e.target.value })} />
+              </div>
+              <Button type="submit" disabled={complaintMutation.isPending}>{complaintMutation.isPending ? "Đang xử lý..." : "Thêm Khiếu nại"}</Button>
+            </form>
           </Card>
         </TabsContent>
 
+        {/* Financial Input Tab (NEW) */}
+        <TabsContent value="financialInput">
+          <Card className="p-6">
+            <h3 className="text-lg font-semibold mb-4">Thêm Dữ liệu Tài chính (TCKT)</h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                financialInputMutation.mutate(financialInputForm);
+              }}
+              className="space-y-4"
+            >
+              <div className="grid gap-4 md:grid-cols-3">
+                <Input type="number" placeholder="Năm" value={financialInputForm.year} onChange={(e) => setFinancialInputForm({ ...financialInputForm, year: parseInt(e.target.value) })} required />
+                <Input type="number" placeholder="Tháng" value={financialInputForm.month} onChange={(e) => setFinancialInputForm({ ...financialInputForm, month: parseInt(e.target.value) })} required />
+                <Input placeholder="Chi phí vận hành (VNĐ)" value={financialInputForm.operatingCost} onChange={(e) => setFinancialInputForm({ ...financialInputForm, operatingCost: e.target.value })} required />
+                <Input placeholder="Chi phí Marketing (VNĐ)" value={financialInputForm.marketingCost} onChange={(e) => setFinancialInputForm({ ...financialInputForm, marketingCost: e.target.value })} required />
+                <Input placeholder="Chi phí Nhân sự (VNĐ)" value={financialInputForm.personnelCost} onChange={(e) => setFinancialInputForm({ ...financialInputForm, personnelCost: e.target.value })} required />
+                <Input placeholder="Chi phí Khác (VNĐ)" value={financialInputForm.otherCost} onChange={(e) => setFinancialInputForm({ ...financialInputForm, otherCost: e.target.value })} />
+                <Input placeholder="Đầu tư OTA (VNĐ)" value={financialInputForm.otaInvestment} onChange={(e) => setFinancialInputForm({ ...financialInputForm, otaInvestment: e.target.value })} />
+                <Input placeholder="Đầu tư CRM (VNĐ)" value={financialInputForm.crmInvestment} onChange={(e) => setFinancialInputForm({ ...financialInputForm, crmInvestment: e.target.value })} />
+                <Input placeholder="Đầu tư API Hub (VNĐ)" value={financialInputForm.apiHubInvestment} onChange={(e) => setFinancialInputForm({ ...financialInputForm, apiHubInvestment: e.target.value })} />
+              </div>
+              <Button type="submit" disabled={financialInputMutation.isPending}>{financialInputMutation.isPending ? "Đang xử lý..." : "Thêm TC"}</Button>
+            </form>
+          </Card>
+        </TabsContent>
+
+        {/* Risk Input Tab (NEW) */}
+        <TabsContent value="riskInput">
+          <Card className="p-6">
+            <h3 className="text-lg font-semibold mb-4">Thêm Dữ liệu Rủi ro (ĐVKD/TCKT)</h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                riskInputMutation.mutate(riskInputForm);
+              }}
+              className="space-y-4"
+            >
+              <div className="grid gap-4 md:grid-cols-3">
+                <Input type="number" placeholder="Năm" value={riskInputForm.year} onChange={(e) => setRiskInputForm({ ...riskInputForm, year: parseInt(e.target.value) })} required />
+                <Input type="number" placeholder="Tháng" value={riskInputForm.month} onChange={(e) => setRiskInputForm({ ...riskInputForm, month: parseInt(e.target.value) })} required />
+                <Input type="number" placeholder="Số tour hủy" value={riskInputForm.cancelledTours} onChange={(e) => setRiskInputForm({ ...riskInputForm, cancelledTours: parseInt(e.target.value) || 0 })} required />
+                <Input type="number" placeholder="Tổng số tour" value={riskInputForm.totalTours} onChange={(e) => setRiskInputForm({ ...riskInputForm, totalTours: parseInt(e.target.value) || 0 })} required />
+                <Input placeholder="Chi phí hủy (VNĐ)" value={riskInputForm.cancellationCost} onChange={(e) => setRiskInputForm({ ...riskInputForm, cancellationCost: e.target.value })} required />
+                <Input placeholder="Giá vé TB (USD)" value={riskInputForm.avgFlightPrice} onChange={(e) => setRiskInputForm({ ...riskInputForm, avgFlightPrice: e.target.value })} required />
+                <Input type="number" step="0.1" min="1" max="10" placeholder="Market Risk Index (1-10)" value={riskInputForm.marketRiskIndex} onChange={(e) => setRiskInputForm({ ...riskInputForm, marketRiskIndex: parseFloat(e.target.value) })} required />
+              </div>
+              <Button type="submit" disabled={riskInputMutation.isPending}>{riskInputMutation.isPending ? "Đang xử lý..." : "Thêm Rủi ro"}</Button>
+            </form>
+          </Card>
+        </TabsContent>
+
+        {/* Campaigns Tab */}
         <TabsContent value="campaigns">
           <Card className="p-6">
-            <p className="text-muted-foreground">Form thêm Chiến dịch sẽ được hiển thị ở đây...</p>
+            <h3 className="text-lg font-semibold mb-4">Thêm Chiến dịch (Team SP/ĐVKD)</h3>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                campaignMutation.mutate(campaignForm);
+              }}
+              className="space-y-4"
+            >
+              <div className="grid gap-4 md:grid-cols-3">
+                <Input placeholder="Tên chiến dịch" value={campaignForm.campaignName} onChange={(e) => setCampaignForm({ ...campaignForm, campaignName: e.target.value })} required />
+                <Input type="date" placeholder="Ngày bắt đầu" value={campaignForm.startDate} onChange={(e) => setCampaignForm({ ...campaignForm, startDate: e.target.value })} required />
+                <Input type="date" placeholder="Ngày kết thúc" value={campaignForm.endDate} onChange={(e) => setCampaignForm({ ...campaignForm, endDate: e.target.value })} required />
+                <Input type="number" placeholder="Chỉ tiêu Khách" value={campaignForm.targetCustomers} onChange={(e) => setCampaignForm({ ...campaignForm, targetCustomers: parseInt(e.target.value) || 0 })} required />
+                <Input placeholder="Chỉ tiêu DT (VNĐ)" value={campaignForm.targetRevenue} onChange={(e) => setCampaignForm({ ...campaignForm, targetRevenue: e.target.value })} required />
+                <Input placeholder="Chỉ tiêu LN (VNĐ)" value={campaignForm.targetProfit} onChange={(e) => setCampaignForm({ ...campaignForm, targetProfit: e.target.value })} required />
+                <Input placeholder="Chi phí Marketing (VNĐ)" value={campaignForm.marketingCost} onChange={(e) => setCampaignForm({ ...campaignForm, marketingCost: e.target.value })} />
+              </div>
+              <Button type="submit" disabled={campaignMutation.isPending}>{campaignMutation.isPending ? "Đang xử lý..." : "Thêm Chiến dịch"}</Button>
+            </form>
           </Card>
         </TabsContent>
       </Tabs>

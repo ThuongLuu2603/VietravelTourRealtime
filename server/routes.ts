@@ -145,12 +145,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/complaints/stats", async (req, res) => {
     try {
       const complaints = await storage.getComplaints();
-      const resolved = complaints.filter(c => c.isResolvedWithin48h).length;
-      const resolutionRate = complaints.length > 0 ? (resolved / complaints.length) * 100 : 87.5;
+      const resolvedComplaints = complaints.filter(c => c.resolvedDate && c.status === "Đã giải quyết");
+      const resolvedWithin48h = resolvedComplaints.filter(c => {
+        if (!c.resolvedDate || !c.receivedDate) return false;
+        const diffMs = new Date(c.resolvedDate).getTime() - new Date(c.receivedDate).getTime();
+        const diffHours = diffMs / (1000 * 60 * 60);
+        return diffHours <= 48;
+      }).length;
+      
+      const resolutionRate = resolvedComplaints.length > 0 
+        ? (resolvedWithin48h / resolvedComplaints.length) * 100 
+        : 87.5;
       
       res.json({
         total: complaints.length,
-        resolved,
+        resolved: resolvedComplaints.length,
+        resolvedWithin48h,
         resolutionRate,
       });
     } catch (error) {
