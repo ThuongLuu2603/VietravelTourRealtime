@@ -142,7 +142,12 @@ export default function Admin() {
 
   const contractMutation = useMutation({
     mutationFn: async (data: typeof contractForm) => {
-      return await apiRequest("POST", "/api/contracts", data);
+      const payload = {
+        ...data,
+        signedDate: new Date(data.signedDate),
+        commissionRate: data.commissionRate || null,
+      };
+      return await apiRequest("POST", "/api/contracts", payload);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/contracts"] });

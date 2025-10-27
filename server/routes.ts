@@ -36,11 +36,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/contracts", async (req, res) => {
     try {
+      console.log("Contract POST body:", JSON.stringify(req.body, null, 2));
       const validated = insertContractSchema.parse(req.body);
       const contract = await storage.createContract(validated);
       res.json(contract);
     } catch (error) {
-      res.status(400).json({ error: "Invalid contract data" });
+      console.error("Contract validation error:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ error: "Invalid contract data", details: error.message });
+      } else {
+        res.status(400).json({ error: "Invalid contract data" });
+      }
     }
   });
 

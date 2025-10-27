@@ -25,7 +25,7 @@ export const services = pgTable("services", {
   serviceName: text("service_name").notNull(),
   serviceType: text("service_type").notNull(), // hotel, flight, transport, tour
   quantity: integer("quantity").notNull().default(0),
-  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  price: decimal("price", { precision: 15, scale: 2 }).notNull(),
   quality: text("quality").notNull().default("Good"), // Excellent, Good, Fair, Poor
   paymentStatus: text("payment_status").notNull().default("Pending"), // Paid, Pending, Overdue
   status: text("status").notNull().default("Active"), // Active, Cancelled, Released
@@ -47,7 +47,7 @@ export const contracts = pgTable("contracts", {
   contractType: text("contract_type").notNull(), // HDNT (Hợp đồng nguyên tắc), Group
   partnerName: text("partner_name").notNull(),
   productName: text("product_name").notNull(),
-  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  price: decimal("price", { precision: 15, scale: 2 }).notNull(),
   paymentType: text("payment_type").notNull(), // Prepaid, Postpaid
   cancellationPolicy: text("cancellation_policy"),
   commissionRate: decimal("commission_rate", { precision: 5, scale: 2 }),
@@ -56,7 +56,9 @@ export const contracts = pgTable("contracts", {
   responsibleRole: text("responsible_role").notNull(),
 });
 
-export const insertContractSchema = createInsertSchema(contracts).omit({ id: true });
+export const insertContractSchema = createInsertSchema(contracts).omit({ id: true }).extend({
+  signedDate: z.union([z.date(), z.string().transform((val) => new Date(val))]),
+});
 export type InsertContract = z.infer<typeof insertContractSchema>;
 export type Contract = typeof contracts.$inferSelect;
 
@@ -66,11 +68,11 @@ export const plans = pgTable("plans", {
   year: integer("year").notNull(),
   month: integer("month"),
   quarter: integer("quarter"),
-  targetRevenue: decimal("target_revenue", { precision: 12, scale: 2 }).notNull(),
-  targetProfit: decimal("target_profit", { precision: 12, scale: 2 }).notNull(),
+  targetRevenue: decimal("target_revenue", { precision: 16, scale: 2 }).notNull(),
+  targetProfit: decimal("target_profit", { precision: 16, scale: 2 }).notNull(),
   targetCustomers: integer("target_customers").notNull(),
   servicesPlan: text("services_plan"),
-  estimatedGrossProfit: decimal("estimated_gross_profit", { precision: 12, scale: 2 }),
+  estimatedGrossProfit: decimal("estimated_gross_profit", { precision: 16, scale: 2 }),
   responsibleRole: text("responsible_role").notNull(),
 });
 
@@ -187,7 +189,7 @@ export const riskIndicators = pgTable("risk_indicators", {
   marketRiskIndex: decimal("market_risk_index", { precision: 5, scale: 2 }),
   tourCancellationRate: decimal("tour_cancellation_rate", { precision: 5, scale: 2 }),
   avgFlightPrice: decimal("avg_flight_price", { precision: 10, scale: 2 }),
-  cancellationCost: decimal("cancellation_cost", { precision: 12, scale: 2 }),
+  cancellationCost: decimal("cancellation_cost", { precision: 16, scale: 2 }),
   responsibleRole: text("responsible_role").notNull(),
 });
 
@@ -205,12 +207,12 @@ export const campaigns = pgTable("campaigns", {
   startDate: timestamp("start_date").notNull(),
   endDate: timestamp("end_date").notNull(),
   targetCustomers: integer("target_customers").notNull(),
-  targetRevenue: decimal("target_revenue", { precision: 12, scale: 2 }).notNull(),
-  targetProfit: decimal("target_profit", { precision: 12, scale: 2 }).notNull(),
+  targetRevenue: decimal("target_revenue", { precision: 16, scale: 2 }).notNull(),
+  targetProfit: decimal("target_profit", { precision: 16, scale: 2 }).notNull(),
   actualCustomers: integer("actual_customers").default(0),
-  actualRevenue: decimal("actual_revenue", { precision: 12, scale: 2 }).default("0"),
-  actualProfit: decimal("actual_profit", { precision: 12, scale: 2 }).default("0"),
-  marketingCost: decimal("marketing_cost", { precision: 12, scale: 2 }),
+  actualRevenue: decimal("actual_revenue", { precision: 16, scale: 2 }).default("0"),
+  actualProfit: decimal("actual_profit", { precision: 16, scale: 2 }).default("0"),
+  marketingCost: decimal("marketing_cost", { precision: 16, scale: 2 }),
   status: text("status").notNull().default("Active"), // Active, Completed, Cancelled
   responsibleRole: text("responsible_role").notNull(),
 });
