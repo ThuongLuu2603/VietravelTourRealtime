@@ -104,6 +104,7 @@ export interface CustomerMetrics {
 }
 
 // ==================== NPS & CUSTOMER SERVICE ====================
+// NPS Data - Aggregated by quarter (kept for backward compatibility)
 export const npsData = pgTable("nps_data", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   quarter: integer("quarter").notNull(),
@@ -119,16 +120,34 @@ export const insertNpsDataSchema = createInsertSchema(npsData).omit({ id: true, 
 export type InsertNpsData = z.infer<typeof insertNpsDataSchema>;
 export type NpsData = typeof npsData.$inferSelect;
 
-export const complaints = pgTable("complaints", {
+// NPS Responses - Individual customer responses (NEW)
+export const npsResponses = pgTable("nps_responses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  complaintDate: timestamp("complaint_date").notNull(),
-  resolvedDate: timestamp("resolved_date"),
-  isResolvedWithin48h: boolean("is_resolved_within_48h").default(false),
-  category: text("category").notNull(),
+  surveyDate: timestamp("survey_date").notNull().defaultNow(),
+  customerId: text("customer_id").notNull(),
+  npsScore: integer("nps_score").notNull(), // 0-10
+  tourType: text("tour_type").notNull(), // FIT, GIT, Inbound, Outbound
+  isReturningCustomer: boolean("is_returning_customer").notNull().default(false),
   responsibleRole: text("responsible_role").notNull(),
 });
 
-export const insertComplaintSchema = createInsertSchema(complaints).omit({ id: true });
+export const insertNpsResponseSchema = createInsertSchema(npsResponses).omit({ id: true, surveyDate: true });
+export type InsertNpsResponse = z.infer<typeof insertNpsResponseSchema>;
+export type NpsResponse = typeof npsResponses.$inferSelect;
+
+// Complaints - Customer complaints (EXPANDED)
+export const complaints = pgTable("complaints", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  receivedDate: timestamp("received_date").notNull().defaultNow(),
+  customerId: text("customer_id").notNull(),
+  complaintType: text("complaint_type").notNull(), // Dịch vụ, Lịch trình, Giá cả, Khác
+  severity: text("severity").notNull(), // Thấp, Trung bình, Cao
+  resolvedDate: timestamp("resolved_date"),
+  status: text("status").notNull().default("Đang xử lý"), // Đang xử lý, Đã giải quyết, Đóng
+  responsibleRole: text("responsible_role").notNull(),
+});
+
+export const insertComplaintSchema = createInsertSchema(complaints).omit({ id: true, receivedDate: true });
 export type InsertComplaint = z.infer<typeof insertComplaintSchema>;
 export type Complaint = typeof complaints.$inferSelect;
 
@@ -220,6 +239,57 @@ export const campaigns = pgTable("campaigns", {
 export const insertCampaignSchema = createInsertSchema(campaigns).omit({ id: true });
 export type InsertCampaign = z.infer<typeof insertCampaignSchema>;
 export type Campaign = typeof campaigns.$inferSelect;
+
+// ==================== ACTUAL REVENUE (NEW) ====================
+export const actualRevenue = pgTable("actual_revenue", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  date: timestamp("date").notNull(),
+  customerType: text("customer_type").notNull(), // FIT, GIT, Inbound, Outbound
+  customerCount: integer("customer_count").notNull().default(0),
+  revenue: decimal("revenue", { precision: 16, scale: 2 }).notNull(),
+  cost: decimal("cost", { precision: 16, scale: 2 }).notNull(),
+  responsibleRole: text("responsible_role").notNull(),
+});
+
+export const insertActualRevenueSchema = createInsertSchema(actualRevenue).omit({ id: true });
+export type InsertActualRevenue = z.infer<typeof insertActualRevenueSchema>;
+export type ActualRevenue = typeof actualRevenue.$inferSelect;
+
+// ==================== FINANCIAL INPUTS (NEW) ====================
+export const financialInputs = pgTable("financial_inputs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  year: integer("year").notNull(),
+  month: integer("month").notNull(),
+  operatingCost: decimal("operating_cost", { precision: 16, scale: 2 }).notNull(),
+  marketingCost: decimal("marketing_cost", { precision: 16, scale: 2 }).notNull(),
+  personnelCost: decimal("personnel_cost", { precision: 16, scale: 2 }).notNull(),
+  otherCost: decimal("other_cost", { precision: 16, scale: 2 }).notNull().default("0"),
+  otaInvestment: decimal("ota_investment", { precision: 16, scale: 2 }).default("0"),
+  crmInvestment: decimal("crm_investment", { precision: 16, scale: 2 }).default("0"),
+  apiHubInvestment: decimal("api_hub_investment", { precision: 16, scale: 2 }).default("0"),
+  responsibleRole: text("responsible_role").notNull(),
+});
+
+export const insertFinancialInputSchema = createInsertSchema(financialInputs).omit({ id: true });
+export type InsertFinancialInput = z.infer<typeof insertFinancialInputSchema>;
+export type FinancialInput = typeof financialInputs.$inferSelect;
+
+// ==================== RISK INPUTS (NEW) ====================
+export const riskInputs = pgTable("risk_inputs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  year: integer("year").notNull(),
+  month: integer("month").notNull(),
+  cancelledTours: integer("cancelled_tours").notNull().default(0),
+  totalTours: integer("total_tours").notNull(),
+  cancellationCost: decimal("cancellation_cost", { precision: 16, scale: 2 }).notNull().default("0"),
+  avgFlightPrice: decimal("avg_flight_price", { precision: 10, scale: 2 }).notNull(), // USD
+  marketRiskIndex: decimal("market_risk_index", { precision: 3, scale: 1 }).notNull(), // 1-10
+  responsibleRole: text("responsible_role").notNull(),
+});
+
+export const insertRiskInputSchema = createInsertSchema(riskInputs).omit({ id: true });
+export type InsertRiskInput = z.infer<typeof insertRiskInputSchema>;
+export type RiskInput = typeof riskInputs.$inferSelect;
 
 // ==================== DATE RANGE FILTER ====================
 export interface DateRange {

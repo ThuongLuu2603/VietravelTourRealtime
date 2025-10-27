@@ -7,6 +7,8 @@ import {
   type InsertPlan,
   type NpsData,
   type InsertNpsData,
+  type NpsResponse,
+  type InsertNpsResponse,
   type Complaint,
   type InsertComplaint,
   type Forecast,
@@ -17,15 +19,25 @@ import {
   type InsertRiskIndicator,
   type Campaign,
   type InsertCampaign,
+  type ActualRevenue,
+  type InsertActualRevenue,
+  type FinancialInput,
+  type InsertFinancialInput,
+  type RiskInput,
+  type InsertRiskInput,
   services,
   contracts,
   plans,
   npsData,
+  npsResponses,
   complaints,
   forecasts,
   financialMetrics,
   riskIndicators,
   campaigns,
+  actualRevenue,
+  financialInputs,
+  riskInputs,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -79,6 +91,22 @@ export interface IStorage {
   createCampaign(campaign: InsertCampaign): Promise<Campaign>;
   updateCampaign(id: string, campaign: Partial<InsertCampaign>): Promise<Campaign>;
   deleteCampaign(id: string): Promise<void>;
+
+  // NPS Responses (NEW)
+  getNpsResponses(): Promise<NpsResponse[]>;
+  createNpsResponse(response: InsertNpsResponse): Promise<NpsResponse>;
+
+  // Actual Revenue (NEW)
+  getActualRevenue(): Promise<ActualRevenue[]>;
+  createActualRevenue(revenue: InsertActualRevenue): Promise<ActualRevenue>;
+
+  // Financial Inputs (NEW)
+  getFinancialInputs(): Promise<FinancialInput[]>;
+  createFinancialInput(input: InsertFinancialInput): Promise<FinancialInput>;
+
+  // Risk Inputs (NEW)
+  getRiskInputs(): Promise<RiskInput[]>;
+  createRiskInput(input: InsertRiskInput): Promise<RiskInput>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -278,6 +306,58 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCampaign(id: string): Promise<void> {
     await db.delete(campaigns).where(eq(campaigns.id, id));
+  }
+
+  // NPS Responses (NEW)
+  async getNpsResponses(): Promise<NpsResponse[]> {
+    return await db.select().from(npsResponses);
+  }
+
+  async createNpsResponse(insertResponse: InsertNpsResponse): Promise<NpsResponse> {
+    const [response] = await db
+      .insert(npsResponses)
+      .values(insertResponse)
+      .returning();
+    return response;
+  }
+
+  // Actual Revenue (NEW)
+  async getActualRevenue(): Promise<ActualRevenue[]> {
+    return await db.select().from(actualRevenue);
+  }
+
+  async createActualRevenue(insertRevenue: InsertActualRevenue): Promise<ActualRevenue> {
+    const [revenue] = await db
+      .insert(actualRevenue)
+      .values(insertRevenue)
+      .returning();
+    return revenue;
+  }
+
+  // Financial Inputs (NEW)
+  async getFinancialInputs(): Promise<FinancialInput[]> {
+    return await db.select().from(financialInputs);
+  }
+
+  async createFinancialInput(insertInput: InsertFinancialInput): Promise<FinancialInput> {
+    const [input] = await db
+      .insert(financialInputs)
+      .values(insertInput)
+      .returning();
+    return input;
+  }
+
+  // Risk Inputs (NEW)
+  async getRiskInputs(): Promise<RiskInput[]> {
+    return await db.select().from(riskInputs);
+  }
+
+  async createRiskInput(insertInput: InsertRiskInput): Promise<RiskInput> {
+    const [input] = await db
+      .insert(riskInputs)
+      .values(insertInput)
+      .returning();
+    return input;
   }
 }
 
