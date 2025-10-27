@@ -1,209 +1,140 @@
-import { db } from "./db";
-import {
-  services,
-  contracts,
-  plans,
-  npsData,
-  financialMetrics,
-  riskIndicators,
-  campaigns,
-} from "@shared/schema";
-import { sql } from "drizzle-orm";
+import type { IStorage } from "./storage";
 
-async function seed() {
-  console.log("🌱 Seeding database...");
+export async function seedDatabase(storage: IStorage) {
+  console.log("🌱 Starting database seeding...");
 
-  // Clear existing data (in correct order to avoid foreign key issues)
-  console.log("🧹 Clearing existing data...");
-  await db.delete(campaigns);
-  await db.delete(riskIndicators);
-  await db.delete(financialMetrics);
-  await db.delete(npsData);
-  await db.delete(plans);
-  await db.delete(contracts);
-  await db.delete(services);
-  console.log("✅ Existing data cleared");
+  const currentYear = new Date().getFullYear();
+  const currentMonth = new Date().getMonth() + 1;
 
-  // Seed Services
-  const service1 = await db.insert(services).values({
-    partnerName: "Vinpearl Hotels",
-    serviceName: "Vinpearl Nha Trang Resort",
-    serviceType: "hotel",
-    quantity: 50,
-    price: "2500000",
-    quality: "Excellent",
-    paymentStatus: "Paid",
-    status: "Active",
-    responsibleRole: "SP1",
-  }).returning();
-
-  const service2 = await db.insert(services).values({
-    partnerName: "Vietnam Airlines",
-    serviceName: "Domestic Flight Services",
-    serviceType: "flight",
-    quantity: 200,
-    price: "1500000",
-    quality: "Good",
-    paymentStatus: "Paid",
-    status: "Active",
-    responsibleRole: "SP2",
-  }).returning();
-
-  console.log(`✅ Seeded ${2} services`);
-
-  // Seed Contracts
-  const contract1 = await db.insert(contracts).values({
-    contractNumber: "HDNT-2025-001",
-    contractType: "HDNT",
-    partnerName: "Vinpearl Hotels",
-    productName: "Gói resort cao cấp",
-    price: "150000000",
-    paymentType: "Prepaid",
-    cancellationPolicy: "Hủy trước 7 ngày: hoàn 80%, trước 3 ngày: hoàn 50%",
-    commissionRate: "12.5",
-    signedDate: new Date("2025-01-15"),
-    signedBy: "Nguyễn Văn A",
-    responsibleRole: "SP1",
-  }).returning();
-
-  console.log(`✅ Seeded ${1} contract`);
-
-  // Seed Plans
-  const plan1 = await db.insert(plans).values({
-    year: 2025,
-    month: null,
-    quarter: null,
-    targetRevenue: "1500000000000",
-    targetProfit: "450000000000",
-    targetCustomers: 150000,
-    servicesPlan: "Tăng cường tours cao cấp, mở rộng Đông Nam Á",
-    estimatedGrossProfit: "400000000000",
-    responsibleRole: "ĐHKD",
-  }).returning();
-
-  console.log(`✅ Seeded ${1} plan`);
-
-  // Seed NPS Data
-  const nps1 = await db.insert(npsData).values({
-    quarter: 2,
-    year: 2025,
-    promoters: 1250,
-    passives: 850,
-    detractors: 400,
-    responsibleRole: "CSKH",
-  }).returning();
-
-  const nps2 = await db.insert(npsData).values({
-    quarter: 1,
-    year: 2025,
-    promoters: 1180,
-    passives: 920,
-    detractors: 450,
-    responsibleRole: "CSKH",
-  }).returning();
-
-  console.log(`✅ Seeded ${2} NPS data points`);
-
-  // Seed Financial Metrics
-  const financial1 = await db.insert(financialMetrics).values({
-    quarter: 2,
-    year: 2025,
-    ebitdaMargin: "18.5",
-    operatingRatio: "75.2",
-    roiOTA: "145",
-    roiCRM: "128",
-    roiAPIHub: "112",
-    paybackPeriod: 24,
-    responsibleRole: "TCKT",
-  }).returning();
-
-  const financial2 = await db.insert(financialMetrics).values({
-    quarter: 1,
-    year: 2025,
-    ebitdaMargin: "17.2",
-    operatingRatio: "76.8",
-    roiOTA: "138",
-    roiCRM: "121",
-    roiAPIHub: "105",
-    paybackPeriod: 26,
-    responsibleRole: "TCKT",
-  }).returning();
-
-  console.log(`✅ Seeded ${2} financial metrics`);
-
-  // Seed Risk Indicators
-  const risk1 = await db.insert(riskIndicators).values({
-    month: 10,
-    year: 2025,
-    exchangeRateRisk: 6,
-    visaRisk: 4,
-    weatherRisk: 5,
-    politicalRisk: 3,
-    marketRiskIndex: "5.8",
-    tourCancellationRate: "3.2",
-    avgFlightPrice: "850",
-    cancellationCost: "2500000000",
-    responsibleRole: "PTKD",
-  }).returning();
-
-  const risk2 = await db.insert(riskIndicators).values({
-    month: 9,
-    year: 2025,
-    exchangeRateRisk: 5,
-    visaRisk: 3,
-    weatherRisk: 6,
-    politicalRisk: 3,
-    marketRiskIndex: "5.5",
-    tourCancellationRate: "2.8",
-    avgFlightPrice: "820",
-    cancellationCost: "2200000000",
-    responsibleRole: "PTKD",
-  }).returning();
-
-  console.log(`✅ Seeded ${2} risk indicators`);
-
-  // Seed Campaigns
-  const campaign1 = await db.insert(campaigns).values({
-    campaignName: "Khuyến mãi mùa hè 2025",
-    startDate: new Date("2025-06-01"),
-    endDate: new Date("2025-08-31"),
-    targetCustomers: 25000,
-    targetRevenue: "300000000000",
-    targetProfit: "75000000000",
-    actualCustomers: 18500,
-    actualRevenue: "250000000000",
-    actualProfit: "62000000000",
-    marketingCost: "15000000000",
-    status: "Active",
-    responsibleRole: "PTKD",
-  }).returning();
-
-  const campaign2 = await db.insert(campaigns).values({
-    campaignName: "Tour Tết Nguyên Đán 2025",
-    startDate: new Date("2025-01-20"),
-    endDate: new Date("2025-02-10"),
-    targetCustomers: 15000,
-    targetRevenue: "180000000000",
-    targetProfit: "45000000000",
-    actualCustomers: 16200,
-    actualRevenue: "195000000000",
-    actualProfit: "50000000000",
-    marketingCost: "12000000000",
-    status: "Completed",
-    responsibleRole: "PTKD",
-  }).returning();
-
-  console.log(`✅ Seeded ${2} campaigns`);
-
-  console.log("🎉 Database seeding complete!");
-}
-
-seed()
-  .catch((error) => {
-    console.error("❌ Seeding failed:", error);
-    process.exit(1);
-  })
-  .then(() => {
-    console.log("✨ Seeding finished successfully");
-    process.exit(0);
+  // 1. Seed Plans
+  console.log("Seeding plans...");
+  await storage.createPlan({
+    year: currentYear,
+    quarter: 0,
+    month: 0,
+    targetRevenue: "500000000000",
+    targetProfit: "100000000000",
+    targetCustomers: 50000,
+    estimatedGrossProfit: "150000000000",
+    responsibleRole: "ĐVKD",
   });
+
+  await storage.createPlan({
+    year: currentYear,
+    quarter: 1,
+    month: 0,
+    targetRevenue: "120000000000",
+    targetProfit: "24000000000",
+    targetCustomers: 12000,
+    responsibleRole: "ĐVKD",
+  });
+
+  // 2. Seed Actual Revenue (last 30 days)
+  console.log("Seeding actual revenue...");
+  const customerTypes = ["FIT", "GIT", "Inbound", "Outbound"];
+  for (let i = 0; i < 30; i++) {
+    const date = new Date();
+    date.setDate(date.getDate() - i);
+    
+    for (const type of customerTypes) {
+      const baseRevenue = type === "GIT" ? 300000000 : type === "FIT" ? 200000000 : 150000000;
+      const randomMultiplier = 0.8 + Math.random() * 0.4;
+      
+      await storage.createActualRevenue({
+        date,
+        customerType: type,
+        customerCount: Math.floor(50 + Math.random() * 100),
+        revenue: (baseRevenue * randomMultiplier).toString(),
+        cost: (baseRevenue * randomMultiplier * 0.7).toString(),
+        responsibleRole: "ĐVKD",
+      });
+    }
+  }
+
+  // 3. Seed NPS Responses (100 responses)
+  console.log("Seeding NPS responses...");
+  const tourTypes = ["FIT", "GIT", "Inbound", "Outbound"];
+  for (let i = 0; i < 100; i++) {
+    const score = Math.random() < 0.6 ? Math.floor(Math.random() * 3) + 8 : // 60% promoters (8-10)
+                  Math.random() < 0.7 ? Math.floor(Math.random() * 2) + 7 : // 30% passives (7-8)
+                  Math.floor(Math.random() * 7); // 10% detractors (0-6)
+    
+    await storage.createNpsResponse({
+      customerId: `CUST${String(i + 1).padStart(5, '0')}`,
+      npsScore: score,
+      tourType: tourTypes[Math.floor(Math.random() * tourTypes.length)],
+      isReturningCustomer: Math.random() > 0.5,
+      responsibleRole: "CSKH",
+    });
+  }
+
+  // 4. Seed Complaints (20 complaints)
+  console.log("Seeding complaints...");
+  const complaintTypes = ["Dịch vụ", "Lịch trình", "Giá cả", "Khác"];
+  const severities = ["Thấp", "Trung bình", "Cao"];
+  const statuses = ["Đang xử lý", "Đã giải quyết", "Đóng"];
+  
+  for (let i = 0; i < 20; i++) {
+    const receivedDate = new Date();
+    receivedDate.setDate(receivedDate.getDate() - Math.floor(Math.random() * 30));
+    
+    const status = statuses[Math.floor(Math.random() * statuses.length)];
+    let resolvedDate = null;
+    
+    if (status === "Đã giải quyết" || status === "Đóng") {
+      resolvedDate = new Date(receivedDate);
+      resolvedDate.setHours(receivedDate.getHours() + Math.floor(Math.random() * 60)); // Resolved within 60 hours
+    }
+    
+    await storage.createComplaint({
+      customerId: `CUST${String(Math.floor(Math.random() * 100) + 1).padStart(5, '0')}`,
+      complaintType: complaintTypes[Math.floor(Math.random() * complaintTypes.length)],
+      severity: severities[Math.floor(Math.random() * severities.length)],
+      status,
+      resolvedDate,
+      responsibleRole: "CSKH",
+    });
+  }
+
+  // 5. Seed Financial Inputs (last 6 months)
+  console.log("Seeding financial inputs...");
+  for (let i = 0; i < 6; i++) {
+    const month = currentMonth - i;
+    const year = month > 0 ? currentYear : currentYear - 1;
+    const actualMonth = month > 0 ? month : 12 + month;
+    
+    await storage.createFinancialInput({
+      year,
+      month: actualMonth,
+      operatingCost: "5000000000",
+      marketingCost: "2000000000",
+      personnelCost: "8000000000",
+      otherCost: "1000000000",
+      otaInvestment: "3000000000",
+      crmInvestment: "2500000000",
+      apiHubInvestment: "1500000000",
+      responsibleRole: "TCKT",
+    });
+  }
+
+  // 6. Seed Risk Inputs (last 6 months)
+  console.log("Seeding risk inputs...");
+  for (let i = 0; i < 6; i++) {
+    const month = currentMonth - i;
+    const year = month > 0 ? currentYear : currentYear - 1;
+    const actualMonth = month > 0 ? month : 12 + month;
+    
+    await storage.createRiskInput({
+      year,
+      month: actualMonth,
+      cancelledTours: Math.floor(10 + Math.random() * 20),
+      totalTours: Math.floor(300 + Math.random() * 200),
+      cancellationCost: (Math.random() * 2000000000 + 1000000000).toString(),
+      avgFlightPrice: (800 + Math.random() * 200).toString(),
+      marketRiskIndex: 4 + Math.random() * 4, // 4-8 range
+      responsibleRole: "ĐVKD",
+    });
+  }
+
+  console.log("✅ Database seeding completed!");
+}

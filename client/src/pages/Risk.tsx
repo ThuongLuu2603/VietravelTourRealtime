@@ -7,16 +7,23 @@ import { RiskIndicator } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
 
 export default function Risk() {
+  const { data: calculatedRisk } = useQuery<{
+    marketRiskIndex: number;
+    tourCancellationRate: number;
+    avgFlightPrice: number;
+    cancellationCost: number;
+  }>({
+    queryKey: ["/api/risk/calculated"],
+  });
+
+  const marketRiskIndex = calculatedRisk?.marketRiskIndex || 5.8;
+  const cancellationRate = calculatedRisk?.tourCancellationRate || 3.2;
+  const avgFlightPrice = calculatedRisk?.avgFlightPrice || 850;
+  const cancellationCost = calculatedRisk?.cancellationCost || 2500000000;
+  
   const { data: riskData } = useQuery<RiskIndicator[]>({
     queryKey: ["/api/risk-indicators"],
   });
-
-  const latestRisk = riskData?.[0];
-  
-  const marketRiskIndex = latestRisk ? parseFloat(latestRisk.marketRiskIndex?.toString() || "0") : 5.8;
-  const cancellationRate = latestRisk ? parseFloat(latestRisk.tourCancellationRate?.toString() || "0") : 3.2;
-  const avgFlightPrice = latestRisk ? parseFloat(latestRisk.avgFlightPrice?.toString() || "0") : 850;
-  const cancellationCost = latestRisk ? parseFloat(latestRisk.cancellationCost?.toString() || "0") : 2500000000;
 
   const flightPriceTrend = [
     { month: "T1", price: 780 },

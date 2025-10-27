@@ -15,6 +15,7 @@ import {
   insertCampaignSchema,
   insertComplaintSchema,
 } from "@shared/schema";
+import { seedDatabase } from "./seed";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // ==================== SERVICES API ====================
@@ -225,6 +226,165 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(campaign);
     } catch (error) {
       res.status(400).json({ error: "Invalid campaign data" });
+    }
+  });
+
+  // ==================== DATABASE SEEDING ====================
+  app.post("/api/seed", async (req, res) => {
+    try {
+      await seedDatabase(storage);
+      res.json({ message: "Database seeded successfully" });
+    } catch (error) {
+      console.error("Seeding error:", error);
+      res.status(500).json({ error: "Failed to seed database" });
+    }
+  });
+
+  // ==================== CALCULATED METRICS ENDPOINTS ====================
+  // Calculate NPS score from nps_responses
+  app.get("/api/nps/calculated", async (req, res) => {
+    try {
+      const responses = await storage.getNpsResponses();
+      
+      if (responses.length === 0) {
+        return res.json({ npsScore: 52, promoters: 0, passives: 0, detractors: 0, total: 0 });
+      }
+
+      const promoters = responses.filter(r => r.npsScore >= 9).length;
+      const passives = responses.filter(r => r.npsScore >= 7 && r.npsScore <= 8).length;
+      const detractors = responses.filter(r => r.npsScore <= 6).length;
+      const total = responses.length;
+      
+      const npsScore = Math.round(((promoters - detractors) / total) * 100);
+
+      res.json({
+        npsScore,
+        promoters,
+        passives,
+        detractors,
+        total,
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to calculate NPS" });
+    }
+  });
+
+  // Calculate financial metrics from financial_inputs + actual_revenue
+  app.get("/api/financial/calculated", async (req, res) => {
+    try {
+      const financialInputs = await storage.getFinancialInputs();
+      const actualRevenues = await storage.getActualRevenue();
+
+      if (financialInputs.length === 0 || actualRevenues.length === 0) {
+        return res.json({
+          ebitdaMargin: 18.5,
+          operatingRatio: 75.2,
+          roiOTA: 145,
+          roiCRM: 128,
+          roiAPIHub: 112,
+        });
+      }
+
+      // Sort by year and month descending to get the latest
+      const sortedInputs = financialInputs.sort((a, b) => {
+        if (b.year !== a.year) return b.year - a.year;
+        return b.month - a.month;
+      });
+      const latestFinancial = sortedInputs[0];
+      
+      const currentMonthRevenues = actualRevenues.filter(
+        (r: any) => new Date(r.date).getMonth() + 1 === latestFinancial.month &&
+             new Date(r.date).getFullYear() === latestFinancial.year
+      );
+
+      // Parse and validate revenue/cost data
+      const totalRevenue = currentMonthRevenues.reduce((sum: number, r: any) => {
+        const rev = Number(r.revenue);
+        return sum + (isNaN(rev) ? 0 : rev);
+      }, 0);
+      const totalCost = currentMonthRevenues.reduce((sum: number, r: any) => {
+        const cost = Number(r.cost);
+        return sum + (isNaN(cost) ? 0 : cost);
+      }, 0);
+      const grossProfit = totalRevenue - totalCost;
+
+      // Parse operating costs with validation
+      const operatingCost = Number(latestFinancial.operatingCost) || 0;
+      const marketingCost = Number(latestFinancial.marketingCost) || 0;
+      const personnelCost = Number(latestFinancial.personnelCost) || 0;
+      const otherCost = Number(latestFinancial.otherCost) || 0;
+      const totalOperatingCost = operatingCost + marketingCost + personnelCost + otherCost;
+
+      const ebitda = grossProfit - totalOperatingCost;
+      const ebitdaMargin = totalRevenue > 0 ? (ebitda / totalRevenue) * 100 : 0;
+      const operatingRatio = totalRevenue > 0 ? (totalOperatingCost / totalRevenue) * 100 : 0;
+
+      // Parse investments with validation
+      const otaInvestment = Number(latestFinancial.otaInvestment) || 0;
+      const crmInvestment = Number(latestFinancial.crmInvestment) || 0;
+      const apiHubInvestment = Number(latestFinancial.apiHubInvestment) || 0;
+      const totalInvestment = otaInvestment + crmInvestment + apiHubInvestment;
+
+      // ROI Calculation (Simplified estimate based on proportional profit attribution)
+      // Note: This is a simplified calculation assuming each investment contributes
+      // proportionally to the gross profit based on its share of total investment
+      const roiOTA = otaInvestment > 0 && totalInvestment > 0
+        ? ((grossProfit * (otaInvestment / totalInvestment)) / otaInvestment) * 100
+        : 0;
+      const roiCRM = crmInvestment > 0 && totalInvestment > 0
+        ? ((grossProfit * (crmInvestment / totalInvestment)) / crmInvestment) * 100
+        : 0;
+      const roiAPIHub = apiHubInvestment > 0 && totalInvestment > 0
+        ? ((grossProfit * (apiHubInvestment / totalInvestment)) / apiHubInvestment) * 100
+        : 0;
+
+      res.json({
+        ebitdaMargin: Math.round(ebitdaMargin * 10) / 10,
+        operatingRatio: Math.round(operatingRatio * 10) / 10,
+        roiOTA: Math.round(roiOTA),
+        roiCRM: Math.round(roiCRM),
+        roiAPIHub: Math.round(roiAPIHub),
+        totalRevenue,
+        ebitda,
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to calculate financial metrics" });
+    }
+  });
+
+  // Calculate risk metrics from risk_inputs
+  app.get("/api/risk/calculated", async (req, res) => {
+    try {
+      const riskInputs = await storage.getRiskInputs();
+
+      if (riskInputs.length === 0) {
+        return res.json({
+          marketRiskIndex: 5.8,
+          tourCancellationRate: 3.2,
+          avgFlightPrice: 850,
+          cancellationCost: 2500000000,
+        });
+      }
+
+      // Sort by year and month descending to get the latest
+      const sortedInputs = riskInputs.sort((a, b) => {
+        if (b.year !== a.year) return b.year - a.year;
+        return b.month - a.month;
+      });
+      const latest = sortedInputs[0];
+      
+      const tourCancellationRate = latest.totalTours > 0 
+        ? (latest.cancelledTours / latest.totalTours) * 100 
+        : 0;
+
+      res.json({
+        marketRiskIndex: parseFloat(latest.marketRiskIndex.toString()),
+        tourCancellationRate: Math.round(tourCancellationRate * 10) / 10,
+        avgFlightPrice: parseFloat(latest.avgFlightPrice.toString()),
+        cancellationCost: parseFloat(latest.cancellationCost.toString()),
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to calculate risk metrics" });
     }
   });
 

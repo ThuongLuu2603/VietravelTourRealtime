@@ -11,11 +11,22 @@ export default function Customers() {
     queryKey: ["/api/etour/customers"],
   });
 
-  const { data: npsData } = useQuery<NpsData>({
-    queryKey: ["/api/nps/latest"],
+  const { data: npsData } = useQuery<{
+    npsScore: number;
+    promoters: number;
+    passives: number;
+    detractors: number;
+    total: number;
+  }>({
+    queryKey: ["/api/nps/calculated"],
   });
 
-  const { data: complaintsData } = useQuery({
+  const { data: complaintsData } = useQuery<{
+    total: number;
+    resolved: number;
+    resolvedWithin48h: number;
+    resolutionRate: number;
+  }>({
     queryKey: ["/api/complaints/stats"],
   });
 

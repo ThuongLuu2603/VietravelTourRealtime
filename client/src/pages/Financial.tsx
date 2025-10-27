@@ -8,19 +8,25 @@ import { useQuery } from "@tanstack/react-query";
 import { FinancialMetric } from "@shared/schema";
 
 export default function Financial() {
-  const { data: financialData } = useQuery<FinancialMetric[]>({
-    queryKey: ["/api/financial-metrics"],
+  const { data: calculatedMetrics } = useQuery<{
+    ebitdaMargin: number;
+    operatingRatio: number;
+    roiOTA: number;
+    roiCRM: number;
+    roiAPIHub: number;
+    totalRevenue: number;
+    ebitda: number;
+  }>({
+    queryKey: ["/api/financial/calculated"],
   });
 
-  const latestMetric = financialData?.[0];
-  
-  const ebitdaMargin = latestMetric ? parseFloat(latestMetric.ebitdaMargin?.toString() || "0") : 18.5;
-  const operatingRatio = latestMetric ? parseFloat(latestMetric.operatingRatio?.toString() || "0") : 75.2;
-  const paybackPeriod = latestMetric?.paybackPeriod || 24;
+  const ebitdaMargin = calculatedMetrics?.ebitdaMargin || 18.5;
+  const operatingRatio = calculatedMetrics?.operatingRatio || 75.2;
+  const paybackPeriod = 24;
 
-  const roiOTA = latestMetric ? parseFloat(latestMetric.roiOTA?.toString() || "0") : 145;
-  const roiCRM = latestMetric ? parseFloat(latestMetric.roiCRM?.toString() || "0") : 128;
-  const roiAPIHub = latestMetric ? parseFloat(latestMetric.roiAPIHub?.toString() || "0") : 112;
+  const roiOTA = calculatedMetrics?.roiOTA || 145;
+  const roiCRM = calculatedMetrics?.roiCRM || 128;
+  const roiAPIHub = calculatedMetrics?.roiAPIHub || 112;
 
   const roiData = [
     { name: "OTA", roi: roiOTA },
