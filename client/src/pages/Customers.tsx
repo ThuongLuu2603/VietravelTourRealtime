@@ -30,19 +30,19 @@ export default function Customers() {
     queryKey: ["/api/complaints/stats"],
   });
 
-  const totalCustomers = customerData?.totalCustomers || 12500;
-  const fitCount = customerData?.fitCount || 4500;
-  const gitCount = customerData?.gitCount || 5200;
-  const inboundCount = customerData?.inboundCount || 1800;
-  const outboundCount = customerData?.outboundCount || 1000;
-  const repeatRate = customerData?.repeatRate || 42.5;
+  const totalCustomers = customerData?.totalCustomers ?? 12500;
+  const fitCount = customerData?.fitCount ?? 4500;
+  const gitCount = customerData?.gitCount ?? 5200;
+  const inboundCount = customerData?.inboundCount ?? 1800;
+  const outboundCount = customerData?.outboundCount ?? 1000;
+  const repeatRate = customerData?.repeatRate ?? 42.5;
 
-  const npsScore = npsData?.npsScore || 52;
-  const promoters = npsData?.promoters || 1250;
-  const passives = npsData?.passives || 850;
-  const detractors = npsData?.detractors || 400;
+  const npsScore = npsData?.npsScore ?? 52;
+  const promoters = npsData?.promoters ?? 1250;
+  const passives = npsData?.passives ?? 850;
+  const detractors = npsData?.detractors ?? 400;
 
-  const complaintResolutionRate = complaintsData?.resolutionRate || 87.5;
+  const complaintResolutionRate = complaintsData?.resolutionRate ?? 87.5;
 
   const customerTrend = customerData?.trend || [
     { date: "T1", customers: 10500 },

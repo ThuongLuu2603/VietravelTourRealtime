@@ -20,13 +20,13 @@ export default function Financial() {
     queryKey: ["/api/financial/calculated"],
   });
 
-  const ebitdaMargin = calculatedMetrics?.ebitdaMargin || 18.5;
-  const operatingRatio = calculatedMetrics?.operatingRatio || 75.2;
+  const ebitdaMargin = calculatedMetrics?.ebitdaMargin ?? 18.5;
+  const operatingRatio = calculatedMetrics?.operatingRatio ?? 75.2;
   const paybackPeriod = 24;
 
-  const roiOTA = calculatedMetrics?.roiOTA || 145;
-  const roiCRM = calculatedMetrics?.roiCRM || 128;
-  const roiAPIHub = calculatedMetrics?.roiAPIHub || 112;
+  const roiOTA = calculatedMetrics?.roiOTA ?? 145;
+  const roiCRM = calculatedMetrics?.roiCRM ?? 128;
+  const roiAPIHub = calculatedMetrics?.roiAPIHub ?? 112;
 
   const roiData = [
     { name: "OTA", roi: roiOTA },

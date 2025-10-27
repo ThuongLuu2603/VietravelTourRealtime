@@ -334,6 +334,7 @@ export default function Admin() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/actual-revenue"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/financial/calculated"] });
       toast({ title: "Thêm doanh thu thực tế thành công!" });
       setActualRevenueForm({
         date: "",
@@ -352,6 +353,7 @@ export default function Admin() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/nps-responses"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/nps/calculated"] });
       toast({ title: "Thêm phản hồi NPS thành công!" });
       setNpsResponseForm({
         customerId: "",
@@ -391,6 +393,7 @@ export default function Admin() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/financial-inputs"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/financial/calculated"] });
       toast({ title: "Thêm dữ liệu tài chính thành công!" });
       setFinancialInputForm({
         year: new Date().getFullYear(),
@@ -413,6 +416,7 @@ export default function Admin() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/risk-inputs"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/risk/calculated"] });
       toast({ title: "Thêm dữ liệu rủi ro thành công!" });
       setRiskInputForm({
         year: new Date().getFullYear(),

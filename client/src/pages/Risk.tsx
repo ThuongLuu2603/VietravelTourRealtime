@@ -16,10 +16,10 @@ export default function Risk() {
     queryKey: ["/api/risk/calculated"],
   });
 
-  const marketRiskIndex = calculatedRisk?.marketRiskIndex || 5.8;
-  const cancellationRate = calculatedRisk?.tourCancellationRate || 3.2;
-  const avgFlightPrice = calculatedRisk?.avgFlightPrice || 850;
-  const cancellationCost = calculatedRisk?.cancellationCost || 2500000000;
+  const marketRiskIndex = calculatedRisk?.marketRiskIndex ?? 5.8;
+  const cancellationRate = calculatedRisk?.tourCancellationRate ?? 3.2;
+  const avgFlightPrice = calculatedRisk?.avgFlightPrice ?? 850;
+  const cancellationCost = calculatedRisk?.cancellationCost ?? 2500000000;
   
   const { data: riskData } = useQuery<RiskIndicator[]>({
     queryKey: ["/api/risk-indicators"],
