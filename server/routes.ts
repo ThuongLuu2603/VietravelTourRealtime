@@ -1,7 +1,20 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertServiceSchema, insertContractSchema, insertPlanSchema, insertNpsDataSchema, insertRiskIndicatorSchema, insertFinancialMetricSchema, insertCampaignSchema } from "@shared/schema";
+import { 
+  insertServiceSchema, 
+  insertContractSchema, 
+  insertPlanSchema, 
+  insertNpsDataSchema, 
+  insertNpsResponseSchema,
+  insertActualRevenueSchema,
+  insertFinancialInputSchema,
+  insertRiskInputSchema,
+  insertRiskIndicatorSchema, 
+  insertFinancialMetricSchema, 
+  insertCampaignSchema,
+  insertComplaintSchema,
+} from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // ==================== SERVICES API ====================
@@ -491,6 +504,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch customers" });
+    }
+  });
+
+  // ==================== NPS RESPONSES API (NEW) ====================
+  app.get("/api/nps-responses", async (req, res) => {
+    try {
+      const responses = await storage.getNpsResponses();
+      res.json(responses);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch NPS responses" });
+    }
+  });
+
+  app.post("/api/nps-responses", async (req, res) => {
+    try {
+      const validated = insertNpsResponseSchema.parse(req.body);
+      const response = await storage.createNpsResponse(validated);
+      res.json(response);
+    } catch (error) {
+      console.error("NPS Response validation error:", error);
+      res.status(400).json({ error: "Invalid NPS response data" });
+    }
+  });
+
+  // ==================== ACTUAL REVENUE API (NEW) ====================
+  app.get("/api/actual-revenue", async (req, res) => {
+    try {
+      const revenue = await storage.getActualRevenue();
+      res.json(revenue);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch actual revenue" });
+    }
+  });
+
+  app.post("/api/actual-revenue", async (req, res) => {
+    try {
+      const validated = insertActualRevenueSchema.parse(req.body);
+      const revenue = await storage.createActualRevenue(validated);
+      res.json(revenue);
+    } catch (error) {
+      console.error("Actual Revenue validation error:", error);
+      res.status(400).json({ error: "Invalid actual revenue data" });
+    }
+  });
+
+  // ==================== FINANCIAL INPUTS API (NEW) ====================
+  app.get("/api/financial-inputs", async (req, res) => {
+    try {
+      const inputs = await storage.getFinancialInputs();
+      res.json(inputs);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch financial inputs" });
+    }
+  });
+
+  app.post("/api/financial-inputs", async (req, res) => {
+    try {
+      const validated = insertFinancialInputSchema.parse(req.body);
+      const input = await storage.createFinancialInput(validated);
+      res.json(input);
+    } catch (error) {
+      console.error("Financial Input validation error:", error);
+      res.status(400).json({ error: "Invalid financial input data" });
+    }
+  });
+
+  // ==================== RISK INPUTS API (NEW) ====================
+  app.get("/api/risk-inputs", async (req, res) => {
+    try {
+      const inputs = await storage.getRiskInputs();
+      res.json(inputs);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch risk inputs" });
+    }
+  });
+
+  app.post("/api/risk-inputs", async (req, res) => {
+    try {
+      const validated = insertRiskInputSchema.parse(req.body);
+      const input = await storage.createRiskInput(validated);
+      res.json(input);
+    } catch (error) {
+      console.error("Risk Input validation error:", error);
+      res.status(400).json({ error: "Invalid risk input data" });
+    }
+  });
+
+  // ==================== COMPLAINTS API (UPDATED) ====================
+  app.post("/api/complaints", async (req, res) => {
+    try {
+      const validated = insertComplaintSchema.parse(req.body);
+      const complaint = await storage.createComplaint(validated);
+      res.json(complaint);
+    } catch (error) {
+      console.error("Complaint validation error:", error);
+      res.status(400).json({ error: "Invalid complaint data" });
     }
   });
 
