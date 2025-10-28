@@ -4,3 +4,8 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+
+# Local env and editor/runtime state
+.env
+.local/
+.vscode/
